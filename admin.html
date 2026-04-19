@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Lobby Logo Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Barlow+Condensed:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f0a500;
+      --gold-dim: #8a6800;
+      --bg: #09090b;
+      --bg2: #0f1014;
+      --bg3: #14161d;
+      --bg4: #1c1f28;
+      --border: rgba(240,165,0,0.18);
+      --border-hi: rgba(240,165,0,0.6);
+      --text: #bfc2cc;
+      --dim: #4a5060;
+      --red: #e05050;
+      --green: #50c060;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--bg2);
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      padding: 40px;
+      box-shadow: 0 0 20px rgba(240,165,0,0.1);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 40px;
+      border-bottom: 2px solid var(--border-hi);
+      padding-bottom: 20px;
+    }
+
+    .header-icon {
+      font-size: 32px;
+    }
+
+    .header-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 15px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 8px rgba(240,165,0,0.2);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      border: none;
+      border-radius: 4px;
+      color: #000;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(240,165,0,0.3);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--dim), rgba(74,80,96,0.8));
+      color: var(--text);
+      margin-top: 10px;
+    }
+
+    .alert {
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: rgba(80,192,96,0.15);
+      border: 1px solid var(--green);
+      color: var(--green);
+    }
+
+    .alert-error {
+      background: rgba(224,80,80,0.15);
+      border: 1px solid var(--red);
+      color: var(--red);
+    }
+
+    .login-container {
+      display: none;
+    }
+
+    .login-container.active {
+      display: block;
+    }
+
+    .panel-container {
+      display: none;
+    }
+
+    .panel-container.active {
+      display: block;
+    }
+
+    .logo-preview {
+      width: 100%;
+      height: 200px;
+      background: var(--bg3);
+      border: 2px dashed var(--border-hi);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .logo-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-preview.empty {
+      color: var(--dim);
+      font-size: 12px;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .file-input-label {
+      display: block;
+      padding: 12px 15px;
+      background: var(--bg3);
+      border: 1px dashed var(--border-hi);
+      border-radius: 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .file-input-label:hover {
+      border-color: var(--gold);
+      background: rgba(240,165,0,0.05);
+    }
+
+    .file-input-label.dragging {
+      background: rgba(240,165,0,0.15);
+      border-color: var(--gold);
+    }
+
+    #logoFile {
+      display: none;
+    }
+
+    .info-text {
+      font-size: 12px;
+      color: var(--dim);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .current-logo-info {
+      padding: 15px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    .current-logo-info strong {
+      color: var(--gold);
+    }
+
+    .user-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 30px;
+    }
+
+    .user-info-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #000;
+      font-size: 12px;
+    }
+
+    .logout-btn {
+      padding: 8px 16px;
+      font-size: 12px;
+      width: auto;
+      background: linear-gradient(135deg, var(--red), #c04040);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- LOGIN FORM -->
+    <div class="login-container active">
+      <div class="header">
+        <div class="header-icon">🔐</div>
+        <div class="header-title">Admin Login</div>
+      </div>
+
+      <div id="loginAlert" class="alert"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="adminUsername">Admin Username</label>
+          <input type="text" id="adminUsername" class="form-input" placeholder="Enter admin username" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="adminPassword">Admin Password</label>
+          <input type="password" id="adminPassword" class="form-input" placeholder="Enter admin password" required>
+        </div>
+
+        <button type="submit" class="btn">Login</button>
+      </form>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="panel-container">
+      <div class="header">
+        <div class="header-icon">🎨</div>
+        <div class="header-title">Lobby Logo Manager</div>
+      </div>
+
+      <div class="user-info">
+        <div class="user-info-left">
+          <div class="user-avatar" id="adminAvatar">A</div>
+          <div>
+            <div style="font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px;">Admin:</div>
+            <div style="font-weight: 600;" id="adminUsername2"></div>
+          </div>
+        </div>
+        <button class="btn logout-btn" type="button" id="logoutBtn">Logout</button>
+      </div>
+
+      <div id="panelAlert" class="alert"></div>
+
+      <div class="current-logo-info">
+        <strong>Current Logo:</strong> <span id="currentLogoName">Loading...</span>
+        <div style="font-size: 11px; color: var(--dim); margin-top: 5px;">Last updated: <span id="lastUpdated">-</span></div>
+      </div>
+
+      <div class="logo-preview empty" id="logoPreview">
+        <span>Logo Preview</span>
+      </div>
+
+      <form id="uploadForm">
+        <div class="file-input-wrapper">
+          <label for="logoFile" class="file-input-label" id="fileLabel">
+            <div style="font-size: 14px; margin-bottom: 5px;">📁 Click to upload or drag & drop</div>
+            <div style="font-size: 12px; color: var(--dim);">PNG, WebP, JPG (Max 5MB)</div>
+          </label>
+          <input type="file" id="logoFile" accept="image/png,image/webp,image/jpeg" required>
+        </div>
+
+        <div class="info-text">Selected file: <span id="selectedFileName">None</span></div>
+
+        <div class="loading" id="uploadLoading">⏳ Uploading... Please wait</div>
+
+        <button type="submit" class="btn">Upload Logo</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const uploadForm = document.getElementById('uploadForm');
+    const loginContainer = document.querySelector('.login-container');
+    const panelContainer = document.querySelector('.panel-container');
+    const loginAlert = document.getElementById('loginAlert');
+    const panelAlert = document.getElementById('panelAlert');
+    const logoFile = document.getElementById('logoFile');
+    const fileLabel = document.getElementById('fileLabel');
+    const logoPreview = document.getElementById('logoPreview');
+    const selectedFileName = document.getElementById('selectedFileName');
+    const uploadLoading = document.getElementById('uploadLoading');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const adminUsername2 = document.getElementById('adminUsername2');
+    const adminAvatar = document.getElementById('adminAvatar');
+
+    let currentAdmin = null;
+    let currentAdminToken = null;
+
+    // Show alert
+    function showAlert(container, message, type) {
+      container.className = `alert show alert-${type}`;
+      container.textContent = message;
+      setTimeout(() => {
+        container.classList.remove('show');
+      }, 5000);
+    }
+
+    // Check auth on load
+    function checkAuth() {
+      const token = localStorage.getItem('adminToken');
+      const admin = localStorage.getItem('adminUser');
+      if (token && admin) {
+        currentAdmin = admin;
+        currentAdminToken = token;
+        showAdminPanel();
+      }
+    }
+
+    // Show admin panel
+    function showAdminPanel() {
+      loginContainer.classList.remove('active');
+      panelContainer.classList.add('active');
+      adminUsername2.textContent = currentAdmin;
+      adminAvatar.textContent = currentAdmin.charAt(0).toUpperCase();
+      loadCurrentLogo();
+    }
+
+    // Show login form
+    function showLoginForm() {
+      panelContainer.classList.remove('active');
+      loginContainer.classList.add('active');
+      loginForm.reset();
+    }
+
+    // Load current logo info
+    async function loadCurrentLogo() {
+      try {
+        const response = await fetch('/get-lobby-logo');
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById('currentLogoName').textContent = data.logoName || 'None';
+          document.getElementById('lastUpdated').textContent = data.lastUpdated || '-';
+          if (data.logoUrl) {
+            logoPreview.classList.remove('empty');
+            logoPreview.innerHTML = `<img src="${data.logoUrl}?t=${Date.now()}" alt="Current Logo">`;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load current logo:', err);
+      }
+    }
+
+    // Login form handler
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('adminUsername').value;
+      const password = document.getElementById('adminPassword').value;
+
+      console.log('[ADMIN LOGIN] Attempting login for:', username);
+
+      try {
+        const resp = await fetch('/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await resp.json();
+
+        if (data.success) {
+          currentAdmin = data.username;
+          currentAdminToken = data.token;
+          localStorage.setItem('adminToken', data.token);
+          localStorage.setItem('adminUser', data.username);
+          console.log('[ADMIN LOGIN] Success! Token stored:', currentAdminToken.substring(0, 30) + '...');
+          showAdminPanel();
+          showAlert(loginAlert, '✓ Login successful!', 'success');
+        } else {
+          console.log('[ADMIN LOGIN] Failed:', data.message);
+          showAlert(loginAlert, '✗ ' + (data.message || 'Login failed'), 'error');
+        }
+      } catch (err) {
+        console.log('[ADMIN LOGIN] Error:', err.message);
+        showAlert(loginAlert, '✗ Server error: ' + err.message, 'error');
+      }
+    });
+
+    // File input change handler
+    logoFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        selectedFileName.textContent = file.name + ` (${(file.size / 1024 / 1024).toFixed(2)}MB)`;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          logoPreview.classList.remove('empty');
+          logoPreview.innerHTML = `<img src="${event.target.result}" alt="Preview">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Drag and drop
+    fileLabel.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileLabel.classList.add('dragging');
+    });
+
+    fileLabel.addEventListener('dragleave', () => {
+      fileLabel.classList.remove('dragging');
+    });
+
+    fileLabel.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileLabel.classList.remove('dragging');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        logoFile.files = files;
+        logoFile.dispatchEvent(new Event('change'));
+      }
+    });
+
+    // Upload form handler
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Check if user is authenticated
+      if (!currentAdminToken) {
+        console.log('[LOGO UPLOAD] No token found. Session expired.');
+        showAlert(panelAlert, '✗ Session expired. Please login again.', 'error');
+        showLoginForm();
+        return;
+      }
+      
+      const file = logoFile.files[0];
+
+      if (!file) {
+        console.log('[LOGO UPLOAD] No file selected');
+        showAlert(panelAlert, '✗ Please select a file', 'error');
+        return;
+      }
+
+      console.log('[LOGO UPLOAD] Uploading file:', file.name, 'Size:', (file.size / 1024 / 1024).toFixed(2) + 'MB');
+
+      if (file.size > 5 * 1024 * 1024) {
+        console.log('[LOGO UPLOAD] File too large:', file.size);
+        showAlert(panelAlert, '✗ File size must be less than 5MB', 'error');
+        return;
+      }
+
+      uploadLoading.classList.add('show');
+
+      const formData = new FormData();
+      formData.append('logo', file);
+      formData.append('token', currentAdminToken);
+
+      console.log('[LOGO UPLOAD] Token being sent:', currentAdminToken.substring(0, 30) + '...');
+
+      try {
+        const resp = await fetch('/admin/upload-logo', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await resp.json();
+
+        uploadLoading.classList.remove('show');
+
+        if (data.success) {
+          console.log('[LOGO UPLOAD] Success! Logo URL:', data.logoUrl);
+          showAlert(panelAlert, '✓ Logo uploaded successfully!', 'success');
+          uploadForm.reset();
+          selectedFileName.textContent = 'None';
+          logoPreview.classList.add('empty');
+          logoPreview.innerHTML = '<span>Logo Preview</span>';
+          setTimeout(() => loadCurrentLogo(), 1000);
+        } else {
+          console.log('[LOGO UPLOAD] Failed:', data.message);
+          showAlert(panelAlert, '✗ ' + (data.message || 'Upload failed'), 'error');
+        }
+      } catch (err) {
+        uploadLoading.classList.remove('show');
+        console.log('[LOGO UPLOAD] Error:', err.message);
+        showAlert(panelAlert, '✗ Server error: ' + err.message, 'error');
+      }
+    });
+
+    // Logout handler
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('adminToken');
+      localStorage.removeItem('adminUser');
+      currentAdmin = null;
+      currentAdminToken = null;
+      showLoginForm();
+      showAlert(loginAlert, '✓ Logged out', 'success');
+    });
+
+    // Initialize
+    checkAuth();
+  </script>
+</body>
+</html>
